@@ -11,7 +11,7 @@ Feather / AltStore source for **Lyra**, a liquid-glass music player with letter-
 https://raw.githubusercontent.com/ElicoftZ/Sideload/main/app-repo.json
 ```
 
-3. Tap **Save**. Lyra then appears in Sources and can be installed from there. The URL must return the raw JSON file — do not paste a `github.com/.../blob/...` page.
+3. Tap **Save**. The source will show Lyra, but there is no installable version until a signed IPA is published — see below. The URL must return the raw JSON file — do not paste a `github.com/.../blob/...` page.
 
 You can also open this link on your iPhone:
 
@@ -20,6 +20,8 @@ feather://source/https://raw.githubusercontent.com/ElicoftZ/Sideload/main/app-re
 ```
 
 Installable releases: <https://github.com/ElicoftZ/Sideload/releases>.
+
+No version is listed in `app-repo.json` yet. A version entry is added only by the release script, after a real signed `Lyra.ipa` exists. Feather shows 0 KB / cannot install while the manifest has a `size: 0` placeholder — if you see that, the release is not built yet.
 
 ## Versioning and updates
 
