@@ -11,7 +11,7 @@ Feather / AltStore source for **Lyra**, a liquid-glass music player with letter-
 https://raw.githubusercontent.com/ElicoftZ/Sideload/main/app-repo.json
 ```
 
-3. Tap **Save**. The source will show Lyra, but there is no installable version until a build is published — see below. The URL must return the raw JSON file — do not paste a `github.com/.../blob/...` page.
+3. Tap **Save**. Lyra appears with version 1.0, its size (3.1 MB) and a **Get** button. The URL must return the raw JSON file — do not paste a `github.com/.../blob/...` page.
 
 You can also open this link on your iPhone:
 
@@ -21,11 +21,40 @@ feather://source/https://raw.githubusercontent.com/ElicoftZ/Sideload/main/app-re
 
 Installable releases: <https://github.com/ElicoftZ/Sideload/releases>.
 
+## If Feather shows Lyra with no version and Get does nothing
+
+Feather draws the app page from the manifest it downloaded, and its **Get** button is a no-op when the app it parsed has no version:
+
+```swift
+Button { if let url = app.currentDownloadUrl { downloadManager.startDownload(...) } }
+```
+
+An app page with **no Version, no Size and no Updated row** is a stale copy of `app-repo.json`, not a broken build. Two causes, in order of likelihood:
+
+1. **The source was already added.** Feather ignores a new source whose `identifier` (`dev.elicoftz.sideload`) already exists — it returns silently, so pasting the URL again does nothing at all. Long-press the Sideload source and delete it first, then add it back.
+2. **A cached copy.** GitHub serves `app-repo.json` with `cache-control: max-age=300`, and Feather fetches through `URLSession.shared` with the default cache policy, so a copy fetched minutes ago can still be served from cache.
+
+To force a completely uncached download, add the source with a cache-busting query string instead:
+
+```
+https://raw.githubusercontent.com/ElicoftZ/Sideload/main/app-repo.json?v=2
+```
+
+It returns the same file, but as a different cache key, so nothing on the device or the CDN can answer with an old copy. Bumping the number (`?v=3`, `?v=4`) forces a fresh fetch again if ever needed.
+
 ## Signing on your phone
 
 Your certificate does not have to go anywhere. Feather keeps a certificate store on the device: import the `.p12` and its `.mobileprovision` into Feather once (**Settings → Certificates**), pick it as the signing certificate, and Feather signs the IPA it downloads from this source during install. Nothing is uploaded, and nothing signed has to be prepared in advance — the release only has to contain an unsigned IPA.
 
 That is what the manifest points at when a release says “Unsigned build; Feather signs it on your device”. The `.p12` is also what Feather uses to re-sign on every update, so the same certificate keeps working across versions.
+
+A certificate on its own is not enough. Feather signs with a certificate **and** a provisioning profile, so both have to be imported under **Settings → Certificates**, and they have to agree:
+
+- the profile must be for bundle ID `com.elicoftz.lyra`,
+- it must list the UDID of the iPhone being installed to (an ad hoc profile, or a development one),
+- and it must belong to the same team as the certificate.
+
+An Apple Distribution certificate without a matching profile cannot sign anything for Feather, because a distribution profile only covers the devices registered in it. If a download finishes and signing then fails, that pairing is what to check.
 
 Never paste a certificate, its password, or a provisioning profile into a chat, an issue, or this repository. Files here are public, and anyone holding the `.p12` can sign with your certificate.
 
