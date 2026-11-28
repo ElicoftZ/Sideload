@@ -21,6 +21,18 @@ feather://source/https://raw.githubusercontent.com/ElicoftZ/Sideload/main/app-re
 
 Installable releases: <https://github.com/ElicoftZ/Sideload/releases>.
 
+## Versioning and updates
+
+Every release has a version. Feather reads the newest entry from the `versions` array in `app-repo.json`; the first entry is the one offered as the update.
+
+When you ship an update:
+
+1. Bump both `CFBundleShortVersionString` and `CFBundleVersion` in Lyra's `Info.plist`, commit and push that change.
+2. Run `bash scripts/release.sh`. It uses those values for the version and build number, creates a GitHub Release tagged `v<version>` with the signed `Lyra.ipa`, and prepends a new entry to `versions` with the date, size and download URL. It refuses to run if that tag already exists — never reuse a version.
+3. Tell users to pull to refresh in Feather → Sources. Feather compares the version in the source with the installed one and offers Update.
+
+`versions[0]` must always be the newest release; older entries stay in the array so Feather can show the version history. The top-level `version`, `versionDate`, `size` and `downloadURL` mirror `versions[0]` for older Feather builds. Do not edit a published version's entry — add a new version instead.
+
 ## Publishing a build
 
 Run `scripts/release.sh` on a macOS host with Xcode installed and the Lyra source checked out. By default it looks for Lyra beside this repository; set `LYRA_SOURCE_DIR` to override that.

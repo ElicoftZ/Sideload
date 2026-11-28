@@ -122,16 +122,24 @@ gh release create "$TAG" "$IPA_PATH" \
 RELEASE_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 jq --arg version "$VERSION" --arg build "$BUILD_NUMBER" --arg date "$RELEASE_DATE" \
    --arg url "$DOWNLOAD_URL" --argjson size "$IPA_SIZE" '
-  .apps[0].version = $version
+  if any(.apps[0].versions[]?; .version == $version) then
+    error("Version \($version) is already in app-repo.json; bump the app version first.")
+  else . end
+  | .apps[0].version = $version
   | .apps[0].versionDate = $date
   | .apps[0].size = $size
   | .apps[0].downloadURL = $url
-  | .apps[0].versions[0].version = $version
-  | .apps[0].versions[0].buildVersion = $build
-  | .apps[0].versions[0].date = $date
-  | .apps[0].versions[0].localizedDescription = "Signed release for Feather"
-  | .apps[0].versions[0].size = $size
-  | .apps[0].versions[0].downloadURL = $url
+  | .apps[0].versions = ([
+      {
+        version: $version,
+        buildVersion: $build,
+        date: $date,
+        localizedDescription: "Signed release for Feather",
+        size: $size,
+        downloadURL: $url,
+        minOSVersion: "26.0"
+      }
+    ] + (.apps[0].versions // []))
 ' "$MANIFEST" > "$MANIFEST.tmp"
 mv "$MANIFEST.tmp" "$MANIFEST"
 
