@@ -1,6 +1,6 @@
 # Sideload
 
-Feather / AltStore source for **Lyra**, a liquid-glass music player for iOS 18+.
+Feather / AltStore source for **Lyra**, a liquid-glass music player with letter-by-letter lyrics, Music Haptics and floating music videos.
 
 ## Add to Feather
 
@@ -11,39 +11,49 @@ Feather / AltStore source for **Lyra**, a liquid-glass music player for iOS 18+.
 https://raw.githubusercontent.com/ElicoftZ/Sideload/main/app-repo.json
 ```
 
-3. Tap **Save**. Lyra then appears in Sources and can be installed without visiting GitHub. The URL must return the raw JSON file — do not paste the `github.com/.../blob/...` page.
+3. Tap **Save**. Lyra then appears in Sources and can be installed from there. The URL must return the raw JSON file — do not paste a `github.com/.../blob/...` page.
 
-## Publishing an IPA
+You can also open this link on your iPhone:
 
-`app-repo.json` is a Feather-compatible (AltStore Classic) repository manifest. To publish a build:
-
-1. In the Lyra project, use **Run → Share → Build for Device** (or tap the project's install-link action) to produce a signed `.ipa`.
-2. Upload the `.ipa` as an asset on a GitHub Release in this repository (for example tag `v1.0.0`).
-3. Add the app entry to `apps` in `app-repo.json`, pointing `downloadURL` at that asset:
-
-```json
-{
-  "name": "Lyra",
-  "bundleIdentifier": "com.organizationName.Lyra",
-  "developerName": "Sideload",
-  "iconURL": "https://raw.githubusercontent.com/ElicoftZ/Sideload/main/icon.png",
-  "subtitle": "Music player with letter-by-letter lyrics",
-  "versions": [
-    {
-      "version": "1.0",
-      "buildVersion": "1",
-      "date": "2026-07-05T02:11:53Z",
-      "size": 12345678,
-      "downloadURL": "https://github.com/ElicoftZ/Sideload/releases/download/v1.0.0/Lyra.ipa"
-    }
-  ],
-  "appPermissions": {}
-}
+```
+feather://source/https://raw.githubusercontent.com/ElicoftZ/Sideload/main/app-repo.json
 ```
 
-`versions[0]` is treated as the latest release. `iconURL` is required, so add an `icon.png` to the repository before adding the app entry. The `bundleIdentifier` must match the IPA exactly. Commit and push the updated JSON — Feather picks up the change the next time sources refresh.
+Installable releases: <https://github.com/ElicoftZ/Sideload/releases>.
+
+## Publishing a build
+
+Run `scripts/release.sh` on a macOS host with Xcode installed and the Lyra source checked out. By default it looks for Lyra beside this repository; set `LYRA_SOURCE_DIR` to override that.
+
+| Variable | Meaning |
+| --- | --- |
+| `SIGNING_CERTIFICATE_BASE64` | Base64-encoded development certificate (`.p12`) |
+| `SIGNING_CERTIFICATE_PASSWORD` | Password for the `.p12` |
+| `PROVISIONING_PROFILE_BASE64` | Base64-encoded development provisioning profile (`.mobileprovision`) |
+| `TEAM_ID` | Apple Developer team ID |
+| `GITHUB_TOKEN` | GitHub token with repository access, used by `gh` |
+| `KEYCHAIN_PASSWORD` | Optional password for the temporary signing keychain |
+
+The profile must be a development profile for bundle ID `com.organizationName.Lyra` that includes the target device, and it must match the certificate's team.
+
+Example:
+
+```bash
+export SIGNING_CERTIFICATE_BASE64="$(base64 < cert.p12 | tr -d '\n')"
+export SIGNING_CERTIFICATE_PASSWORD='...'
+export PROVISIONING_PROFILE_BASE64="$(base64 < profile.mobileprovision | tr -d '\n')"
+export TEAM_ID='...'
+export GITHUB_TOKEN='...'
+bash scripts/release.sh
+```
+
+The script archives and signs Lyra, exports `Lyra.ipa`, publishes a GitHub Release tagged `v<version>` with that IPA attached, then updates `app-repo.json` on `main` with the new version, date, size and download URL. Version and build number come from Lyra's `Info.plist`; pass a version argument to override the marketing version.
+
+This repository is public so Feather can fetch the manifest without signing in.
 
 ## Repository layout
 
 - `app-repo.json` — the Feather source manifest.
+- `icon.png` — the source/app icon served by the raw URL above.
+- `scripts/release.sh` — build, sign and release script.
 - `README.md` — this file.
