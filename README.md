@@ -8,12 +8,10 @@ Feather / AltStore source for **Lyra**, a liquid-glass music player for iOS 18+.
 2. Paste this source URL:
 
 ```
-https://raw.githubusercontent.com/<YOUR_GITHUB_USER>/Sideload/main/app-repo.json
+https://raw.githubusercontent.com/ElicoftZ/Sideload/main/app-repo.json
 ```
 
-3. Tap **Save**. Lyra then appears in Sources and can be installed without visiting GitHub.
-
-Replace `<YOUR_GITHUB_USER>` with the GitHub account that owns this repository. The URL must return the raw JSON file — do not paste the `github.com/.../blob/...` page. After the repository is created on GitHub, the exact URL can be copied from the `app-repo.json` file's **Raw** button.
+3. Tap **Save**. Lyra then appears in Sources and can be installed without visiting GitHub. The URL must return the raw JSON file — do not paste the `github.com/.../blob/...` page.
 
 ## Publishing an IPA
 
@@ -28,7 +26,7 @@ Replace `<YOUR_GITHUB_USER>` with the GitHub account that owns this repository. 
   "name": "Lyra",
   "bundleIdentifier": "com.organizationName.Lyra",
   "developerName": "Sideload",
-  "iconURL": "https://raw.githubusercontent.com/<YOUR_GITHUB_USER>/Sideload/main/icon.png",
+  "iconURL": "https://raw.githubusercontent.com/ElicoftZ/Sideload/main/icon.png",
   "subtitle": "Music player with letter-by-letter lyrics",
   "versions": [
     {
@@ -36,7 +34,7 @@ Replace `<YOUR_GITHUB_USER>` with the GitHub account that owns this repository. 
       "buildVersion": "1",
       "date": "2026-07-05T02:11:53Z",
       "size": 12345678,
-      "downloadURL": "https://github.com/<YOUR_GITHUB_USER>/Sideload/releases/download/v1.0.0/Lyra.ipa"
+      "downloadURL": "https://github.com/ElicoftZ/Sideload/releases/download/v1.0.0/Lyra.ipa"
     }
   ],
   "appPermissions": {}
