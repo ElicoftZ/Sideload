@@ -1,0 +1,21 @@
+{
+  "identifier": "dev.elicoftz.sideload",
+  "name": "Sideload",
+  "subtitle": "Feather source for Lyra",
+  "description": "Lyra — a liquid-glass music player with letter-by-letter lyrics, iOS 18 Music Haptics and floating music videos.",
+  "website": "https://github.com/ElicoftZ/Sideload",
+  "iconURL": "https://raw.githubusercontent.com/ElicoftZ/Sideload/main/icon.png",
+  "apps": [
+    {
+      "name": "Lyra",
+      "bundleIdentifier": "com.organizationName.Lyra",
+      "developerName": "ElicoftZ",
+      "iconURL": "https://raw.githubusercontent.com/ElicoftZ/Sideload/main/icon.png",
+      "subtitle": "Music player with letter-by-letter lyrics",
+      "localizedDescription": "Play local music with synced letter-by-letter lyrics, iOS 18 Music Haptics, haptic beats, floating music videos, playlists and a sleep timer.",
+      "tintColor": "FFB457",
+      "versions": [],
+      "appPermissions": {}
+    }
+  ]
+}
