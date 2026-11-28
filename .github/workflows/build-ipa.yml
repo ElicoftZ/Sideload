@@ -1,0 +1,43 @@
+name: Build unsigned Lyra IPA
+
+# Builds the app on a macOS runner, publishes the IPA as a release in this
+# repository and writes it into app-repo.json, so Feather picks it up on its
+# next refresh. Feather signs the IPA on the device with your own certificate.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'build-trigger.json'
+      - '.github/workflows/build-ipa.yml'
+      - 'scripts/release.sh'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    steps:
+      - name: Checkout this repository
+        uses: actions/checkout@v4
+
+      - name: Checkout Lyra
+        run: |
+          git clone --depth 1 "https://github.com/${{ github.repository_owner }}/Lyra.git" "$RUNNER_TEMP/Lyra"
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos || true
+
+      - name: Build and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          LYRA_SOURCE_DIR: ${{ runner.temp }}/Lyra
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bash scripts/release.sh --unsigned

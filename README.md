@@ -79,13 +79,17 @@ Both modes read the version and build number from Lyra's `Info.plist`; pass a ve
 
 ### Without a Mac
 
-The build itself needs Xcode, which only runs on a Mac. If you have no Mac, a GitHub Actions macOS runner in a repository holding the Lyra source can run `scripts/release.sh --unsigned` and publish the IPA for you.
+The build itself needs Xcode, which only runs on a Mac. This repository builds it for you: [`.github/workflows/build-ipa.yml`](.github/workflows/build-ipa.yml) runs on a macOS runner, clones the public Lyra source, runs `scripts/release.sh --unsigned`, publishes `Lyra.ipa` as a release here, and writes the version, size and URL into `app-repo.json`.
 
-This repository is public so Feather can fetch the manifest without signing in.
+Start a build by editing [`build-trigger.json`](build-trigger.json) (any change, then commit and push), or from the **Actions** tab with **Run workflow**. Each run uses whatever is on `main` in the Lyra repository, so bump the version there first when you want Feather to show a new one.
+
+This repository is public so Feather can fetch the manifest and the IPA without signing in.
 
 ## Repository layout
 
 - `app-repo.json` — the Feather source manifest.
 - `icon.png` — the source/app icon served by the raw URL above.
 - `scripts/release.sh` — build, sign (or leave unsigned) and release script.
+- `.github/workflows/build-ipa.yml` — the macOS build that publishes the IPA.
+- `build-trigger.json` — edit it to start a build.
 - `README.md` — this file.

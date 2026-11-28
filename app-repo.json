@@ -8,7 +8,7 @@
   "apps": [
     {
       "name": "Lyra",
-      "bundleIdentifier": "com.organizationName.Lyra",
+      "bundleIdentifier": "com.elicoftz.lyra",
       "developerName": "ElicoftZ",
       "iconURL": "https://raw.githubusercontent.com/ElicoftZ/Sideload/main/icon.png",
       "subtitle": "Music player with letter-by-letter lyrics",

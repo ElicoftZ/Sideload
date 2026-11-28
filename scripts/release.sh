@@ -64,12 +64,21 @@ fi
 
 VERSION="${VERSION_ARG:-$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$INFO_PLIST")}"
 BUILD_NUMBER="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$INFO_PLIST")"
-TAG="v$VERSION"
-
 REPO_SLUG="${GITHUB_REPOSITORY:-$(gh repo view --json nameWithOwner -q .nameWithOwner)}"
+
+TAG="v$VERSION"
+if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
+  # A CI run can build the same version again; the build number keeps the tag
+  # unique while Feather keeps seeing the marketing version.
+  TAG="v$VERSION-b$BUILD_NUMBER"
+fi
 if gh release view "$TAG" --repo "$REPO_SLUG" >/dev/null 2>&1; then
-  echo "Release $TAG already exists; bump the app version first." >&2
-  exit 1
+  if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
+    TAG="$TAG-run${GITHUB_RUN_NUMBER:-$(date +%s)}"
+  else
+    echo "Release $TAG already exists; bump the app version first." >&2
+    exit 1
+  fi
 fi
 
 WORK_DIR="$(mktemp -d)"
@@ -87,18 +96,21 @@ ARCHIVE_PATH="$WORK_DIR/Lyra.xcarchive"
 if [[ "$UNSIGNED" -eq 1 ]]; then
   # No certificate touches this build: Feather signs it on the device with the
   # certificate you imported there, so it never has to leave your phone.
+  # -target rather than -scheme: a fresh checkout has no shared scheme, and a
+  # plain build is all an unsigned IPA needs.
   xcodebuild \
     -project "$PROJECT" \
-    -scheme "$SCHEME" \
+    -target "$SCHEME" \
     -configuration Release \
-    -destination 'generic/platform=iOS' \
-    -archivePath "$ARCHIVE_PATH" \
+    -sdk iphoneos \
+    -derivedDataPath "$WORK_DIR/DerivedData" \
+    CONFIGURATION_BUILD_DIR="$WORK_DIR/build" \
     CODE_SIGNING_ALLOWED=NO \
     CODE_SIGNING_REQUIRED=NO \
     CODE_SIGN_IDENTITY="" \
-    archive
+    build
 
-  APP_PATH="$ARCHIVE_PATH/Products/Applications/$SCHEME.app"
+  APP_PATH="$WORK_DIR/build/$SCHEME.app"
   [[ -d "$APP_PATH" ]] || { echo "No $SCHEME.app was archived at $APP_PATH." >&2; exit 1; }
 
   mkdir -p "$WORK_DIR/Payload"
@@ -180,10 +192,7 @@ gh release create "$TAG" "$IPA_PATH" \
 RELEASE_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 jq --arg version "$VERSION" --arg build "$BUILD_NUMBER" --arg date "$RELEASE_DATE" \
    --arg url "$DOWNLOAD_URL" --argjson size "$IPA_SIZE" --arg description "$ENTRY_DESCRIPTION" '
-  if any(.apps[0].versions[]?; .version == $version) then
-    error("Version \($version) is already in app-repo.json; bump the app version first.")
-  else . end
-  | .apps[0].version = $version
+  .apps[0].version = $version
   | .apps[0].versionDate = $date
   | .apps[0].size = $size
   | .apps[0].downloadURL = $url
@@ -197,7 +206,7 @@ jq --arg version "$VERSION" --arg build "$BUILD_NUMBER" --arg date "$RELEASE_DAT
         downloadURL: $url,
         minOSVersion: "26.0"
       }
-    ] + (.apps[0].versions // []))
+    ] + ((.apps[0].versions // []) | map(select(.version != $version))))
 ' "$MANIFEST" > "$MANIFEST.tmp"
 mv "$MANIFEST.tmp" "$MANIFEST"
 
