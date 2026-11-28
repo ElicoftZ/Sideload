@@ -42,6 +42,16 @@ https://raw.githubusercontent.com/ElicoftZ/Sideload/main/app-repo.json?v=2
 
 It returns the same file, but as a different cache key, so nothing on the device or the CDN can answer with an old copy. Bumping the number (`?v=3`, `?v=4`) forces a fresh fetch again if ever needed.
 
+## If importing songs does nothing
+
+Both import paths need something on disk to play. In Lyra 1.0.2 and later:
+
+- **Files import** asks the system file picker for audio. Each file is copied into the app's `Music` folder on its own, so one bad file no longer stops the rest, and an "Import" alert reports what happened.
+- **Apple Music import** asks for media library permission first. If it was denied earlier, Lyra now says so and points at **Settings → Privacy & Security → Media & Apple Music**. Re-enable Lyra there, then try again.
+- Songs that are **streamed from Apple Music** — and songs in your library that were never downloaded to the iPhone — have no audio file and cannot be played by any app that isn't Apple Music. Lyra skips them and counts them in the alert instead of failing silently.
+
+Check **Settings → About → Version** in the app to confirm which build is installed; it shows the version and build number this source published.
+
 ## Signing on your phone
 
 Your certificate does not have to go anywhere. Feather keeps a certificate store on the device: import the `.p12` and its `.mobileprovision` into Feather once (**Settings → Certificates**), pick it as the signing certificate, and Feather signs the IPA it downloads from this source during install. Nothing is uploaded, and nothing signed has to be prepared in advance — the release only has to contain an unsigned IPA.
@@ -69,7 +79,7 @@ bash scripts/bump-version.sh
 # Lyra 1.0.1 (build 2) -> 1.0.2 (build 3)
 ```
 
-The current release is **1.0.1 (build 2)**.
+The current release is **1.0.2 (build 3)**.
 
 When you ship an update:
 
