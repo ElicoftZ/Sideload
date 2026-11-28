@@ -11,7 +11,7 @@ Feather / AltStore source for **Lyra**, a liquid-glass music player with letter-
 https://raw.githubusercontent.com/ElicoftZ/Sideload/main/app-repo.json
 ```
 
-3. Tap **Save**. Lyra appears with version 1.0, its size (3.1 MB) and a **Get** button. The URL must return the raw JSON file — do not paste a `github.com/.../blob/...` page.
+3. Tap **Save**. Lyra appears with version 1.0.1, its size and a **Get** button. The URL must return the raw JSON file — do not paste a `github.com/.../blob/...` page.
 
 You can also open this link on your iPhone:
 
@@ -62,9 +62,18 @@ Never paste a certificate, its password, or a provisioning profile into a chat, 
 
 Every release has a version. Feather reads the newest entry from the `versions` array in `app-repo.json`; the first entry is the one offered as the update.
 
+**Rule: every change bumps the patch version by 0.0.1.** A change never ships under a version Feather has already seen — 1.0.0 → 1.0.1 → 1.0.2, and so on, with the build number going up by one each time. `scripts/bump-version.sh` does both in a single step:
+
+```bash
+bash scripts/bump-version.sh
+# Lyra 1.0.1 (build 2) -> 1.0.2 (build 3)
+```
+
+The current release is **1.0.1 (build 2)**.
+
 When you ship an update:
 
-1. Bump both `CFBundleShortVersionString` and `CFBundleVersion` in Lyra's `Info.plist`, commit and push that change.
+1. Run `bash scripts/bump-version.sh`, then commit and push that change so `CFBundleShortVersionString` and `CFBundleVersion` in Lyra's `Info.plist` both move forward.
 2. Run `bash scripts/release.sh` (signed) or `bash scripts/release.sh --unsigned` (signed later by Feather). It uses those values for the version and build number, creates a GitHub Release tagged `v<version>` with `Lyra.ipa`, and prepends a new entry to `versions` with the date, size and download URL. It refuses to run if that tag already exists — never reuse a version.
 3. Pull to refresh in Feather → **Sources**. Feather compares the version in the source with the installed one and offers Update.
 
@@ -119,6 +128,7 @@ This repository is public so Feather can fetch the manifest and the IPA without 
 - `app-repo.json` — the Feather source manifest.
 - `icon.png` — the source/app icon served by the raw URL above.
 - `scripts/release.sh` — build, sign (or leave unsigned) and release script.
+- `scripts/bump-version.sh` — moves the version forward by 0.0.1 before a release.
 - `.github/workflows/build-ipa.yml` — the macOS build that publishes the IPA.
 - `build-trigger.json` — edit it to start a build.
 - `README.md` — this file.
