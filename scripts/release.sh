@@ -103,7 +103,6 @@ if [[ "$UNSIGNED" -eq 1 ]]; then
     -target "$SCHEME" \
     -configuration Release \
     -sdk iphoneos \
-    -derivedDataPath "$WORK_DIR/DerivedData" \
     CONFIGURATION_BUILD_DIR="$WORK_DIR/build" \
     CODE_SIGNING_ALLOWED=NO \
     CODE_SIGNING_REQUIRED=NO \

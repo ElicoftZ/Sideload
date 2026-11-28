@@ -64,7 +64,7 @@ This archives Lyra with code signing disabled, packs `Payload/Lyra.app` into `Ly
 | `GITHUB_TOKEN` | GitHub token with repository access, used by `gh` |
 | `KEYCHAIN_PASSWORD` | Optional password for the temporary signing keychain |
 
-The profile must be for bundle ID `com.organizationName.Lyra`, include the target device, and match the certificate's team.
+The profile must be for bundle ID `com.elicoftz.lyra`, include the target device, and match the certificate's team.
 
 ```bash
 export SIGNING_CERTIFICATE_BASE64="$(base64 < cert.p12 | tr -d '\n')"
