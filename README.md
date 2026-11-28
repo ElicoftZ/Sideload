@@ -44,9 +44,9 @@ It returns the same file, but as a different cache key, so nothing on the device
 
 ## If importing songs does nothing
 
-In Lyra 1.0.3 and later, Library → **Add music** offers three choices:
+In Lyra 1.0.4 and later, Library → **Add music** offers three choices. The file and Music pickers now choose **one song per tap**: in 1.0.3 their multi-select mode only marked a song when tapped, requiring a separate confirmation that was easy to miss.
 
-- **Choose audio files** copies selected songs into Lyra's own Music folder. The picker shows files even when their provider does not tag them as audio; invalid files are reported, not added.
+- **Choose an audio file** copies the tapped song into Lyra's own Music folder. The picker shows files even when their provider does not tag them as audio; invalid files are reported, not added.
 - **Import a folder** walks its subfolders and copies playable audio files. Other files are ignored; failures are listed in the Import alert.
 - **Choose from Music library** asks for media-library permission and accepts songs by their persistent library ID. Protected or cloud tracks play through Apple's system Music player rather than opening their library URL as a file; an Apple Music subscription is still required for subscription tracks. If permission was denied, re-enable Lyra under **Settings → Privacy & Security → Media & Apple Music**.
 
@@ -81,7 +81,7 @@ bash scripts/bump-version.sh
 # Lyra 1.0.1 (build 2) -> 1.0.2 (build 3)
 ```
 
-The current release is **1.0.2 (build 3)**.
+The release prepared by this change is **1.0.4 (build 5)**.
 
 When you ship an update:
 
