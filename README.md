@@ -11,7 +11,7 @@ Feather / AltStore source for **Lyra**, a liquid-glass music player with letter-
 https://raw.githubusercontent.com/ElicoftZ/Sideload/main/app-repo.json
 ```
 
-3. Tap **Save**. The source will show Lyra, but there is no installable version until a signed IPA is published — see below. The URL must return the raw JSON file — do not paste a `github.com/.../blob/...` page.
+3. Tap **Save**. The source will show Lyra, but there is no installable version until a build is published — see below. The URL must return the raw JSON file — do not paste a `github.com/.../blob/...` page.
 
 You can also open this link on your iPhone:
 
@@ -21,7 +21,13 @@ feather://source/https://raw.githubusercontent.com/ElicoftZ/Sideload/main/app-re
 
 Installable releases: <https://github.com/ElicoftZ/Sideload/releases>.
 
-No version is listed in `app-repo.json` yet. A version entry is added only by the release script, after a real signed `Lyra.ipa` exists. Feather shows 0 KB / cannot install while the manifest has a `size: 0` placeholder — if you see that, the release is not built yet.
+## Signing on your phone
+
+Your certificate does not have to go anywhere. Feather keeps a certificate store on the device: import the `.p12` and its `.mobileprovision` into Feather once (**Settings → Certificates**), pick it as the signing certificate, and Feather signs the IPA it downloads from this source during install. Nothing is uploaded, and nothing signed has to be prepared in advance — the release only has to contain an unsigned IPA.
+
+That is what the manifest points at when a release says “Unsigned build; Feather signs it on your device”. The `.p12` is also what Feather uses to re-sign on every update, so the same certificate keeps working across versions.
+
+Never paste a certificate, its password, or a provisioning profile into a chat, an issue, or this repository. Files here are public, and anyone holding the `.p12` can sign with your certificate.
 
 ## Versioning and updates
 
@@ -30,27 +36,35 @@ Every release has a version. Feather reads the newest entry from the `versions` 
 When you ship an update:
 
 1. Bump both `CFBundleShortVersionString` and `CFBundleVersion` in Lyra's `Info.plist`, commit and push that change.
-2. Run `bash scripts/release.sh`. It uses those values for the version and build number, creates a GitHub Release tagged `v<version>` with the signed `Lyra.ipa`, and prepends a new entry to `versions` with the date, size and download URL. It refuses to run if that tag already exists — never reuse a version.
-3. Tell users to pull to refresh in Feather → Sources. Feather compares the version in the source with the installed one and offers Update.
+2. Run `bash scripts/release.sh` (signed) or `bash scripts/release.sh --unsigned` (signed later by Feather). It uses those values for the version and build number, creates a GitHub Release tagged `v<version>` with `Lyra.ipa`, and prepends a new entry to `versions` with the date, size and download URL. It refuses to run if that tag already exists — never reuse a version.
+3. Pull to refresh in Feather → **Sources**. Feather compares the version in the source with the installed one and offers Update.
 
 `versions[0]` must always be the newest release; older entries stay in the array so Feather can show the version history. The top-level `version`, `versionDate`, `size` and `downloadURL` mirror `versions[0]` for older Feather builds. Do not edit a published version's entry — add a new version instead.
 
 ## Publishing a build
 
-Run `scripts/release.sh` on a macOS host with Xcode installed and the Lyra source checked out. By default it looks for Lyra beside this repository; set `LYRA_SOURCE_DIR` to override that.
+Run `scripts/release.sh` on a macOS host with Xcode installed and the Lyra source checked out. By default it looks for Lyra beside this repository (the FreeMilk project folder); set `LYRA_SOURCE_DIR` to override that.
+
+### Unsigned (recommended when signing on the phone)
+
+```bash
+bash scripts/release.sh --unsigned
+```
+
+This archives Lyra with code signing disabled, packs `Payload/Lyra.app` into `Lyra.ipa`, publishes the GitHub Release and writes the real size and URL into `app-repo.json`. No certificate or profile is needed. Feather signs the download with the certificate stored in the app.
+
+### Signed on the Mac
 
 | Variable | Meaning |
 | --- | --- |
-| `SIGNING_CERTIFICATE_BASE64` | Base64-encoded development certificate (`.p12`) |
+| `SIGNING_CERTIFICATE_BASE64` | Base64-encoded certificate (`.p12`) |
 | `SIGNING_CERTIFICATE_PASSWORD` | Password for the `.p12` |
-| `PROVISIONING_PROFILE_BASE64` | Base64-encoded development provisioning profile (`.mobileprovision`) |
+| `PROVISIONING_PROFILE_BASE64` | Base64-encoded provisioning profile (`.mobileprovision`) |
 | `TEAM_ID` | Apple Developer team ID |
 | `GITHUB_TOKEN` | GitHub token with repository access, used by `gh` |
 | `KEYCHAIN_PASSWORD` | Optional password for the temporary signing keychain |
 
-The profile must be a development profile for bundle ID `com.organizationName.Lyra` that includes the target device, and it must match the certificate's team.
-
-Example:
+The profile must be for bundle ID `com.organizationName.Lyra`, include the target device, and match the certificate's team.
 
 ```bash
 export SIGNING_CERTIFICATE_BASE64="$(base64 < cert.p12 | tr -d '\n')"
@@ -61,7 +75,11 @@ export GITHUB_TOKEN='...'
 bash scripts/release.sh
 ```
 
-The script archives and signs Lyra, exports `Lyra.ipa`, publishes a GitHub Release tagged `v<version>` with that IPA attached, then updates `app-repo.json` on `main` with the new version, date, size and download URL. Version and build number come from Lyra's `Info.plist`; pass a version argument to override the marketing version.
+Both modes read the version and build number from Lyra's `Info.plist`; pass a version argument to override the marketing version.
+
+### Without a Mac
+
+The build itself needs Xcode, which only runs on a Mac. If you have no Mac, a GitHub Actions macOS runner in a repository holding the Lyra source can run `scripts/release.sh --unsigned` and publish the IPA for you.
 
 This repository is public so Feather can fetch the manifest without signing in.
 
@@ -69,5 +87,5 @@ This repository is public so Feather can fetch the manifest without signing in.
 
 - `app-repo.json` — the Feather source manifest.
 - `icon.png` — the source/app icon served by the raw URL above.
-- `scripts/release.sh` — build, sign and release script.
+- `scripts/release.sh` — build, sign (or leave unsigned) and release script.
 - `README.md` — this file.
