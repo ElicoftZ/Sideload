@@ -11,7 +11,7 @@ Feather / AltStore source for **Lyra**, a liquid-glass music player with letter-
 https://raw.githubusercontent.com/ElicoftZ/Sideload/main/app-repo.json
 ```
 
-3. Tap **Save**. Lyra appears with version 1.0.1, its size and a **Get** button. The URL must return the raw JSON file — do not paste a `github.com/.../blob/...` page.
+3. Tap **Save**. Lyra appears with its current version, size and a **Get** button. The URL must return the raw JSON file — do not paste a `github.com/.../blob/...` page.
 
 You can also open this link on your iPhone:
 
@@ -44,11 +44,13 @@ It returns the same file, but as a different cache key, so nothing on the device
 
 ## If importing songs does nothing
 
-Both import paths need something on disk to play. In Lyra 1.0.2 and later:
+In Lyra 1.0.3 and later, Library → **Add music** offers three choices:
 
-- **Files import** asks the system file picker for audio. Each file is copied into the app's `Music` folder on its own, so one bad file no longer stops the rest, and an "Import" alert reports what happened.
-- **Apple Music import** asks for media library permission first. If it was denied earlier, Lyra now says so and points at **Settings → Privacy & Security → Media & Apple Music**. Re-enable Lyra there, then try again.
-- Songs that are **streamed from Apple Music** — and songs in your library that were never downloaded to the iPhone — have no audio file and cannot be played by any app that isn't Apple Music. Lyra skips them and counts them in the alert instead of failing silently.
+- **Choose audio files** copies selected songs into Lyra's own Music folder. The picker shows files even when their provider does not tag them as audio; invalid files are reported, not added.
+- **Import a folder** walks its subfolders and copies playable audio files. Other files are ignored; failures are listed in the Import alert.
+- **Choose from Music library** asks for media-library permission and accepts songs by their persistent library ID. Protected or cloud tracks play through Apple's system Music player rather than opening their library URL as a file; an Apple Music subscription is still required for subscription tracks. If permission was denied, re-enable Lyra under **Settings → Privacy & Security → Media & Apple Music**.
+
+Music-library playback belongs to the system Music player, so Lyra cannot apply its audio-level effects or sleep-timer fade to those tracks (the timer still pauses them).
 
 Check **Settings → About → Version** in the app to confirm which build is installed; it shows the version and build number this source published.
 
