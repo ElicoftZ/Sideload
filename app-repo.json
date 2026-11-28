@@ -16,6 +16,15 @@
       "tintColor": "FFB457",
       "versions": [
         {
+          "version": "1.0.4",
+          "buildVersion": "5",
+          "date": "2026-11-28T22:59:48Z",
+          "localizedDescription": "Unsigned build; Feather signs it on your device",
+          "size": 3256784,
+          "downloadURL": "https://github.com/ElicoftZ/Sideload/releases/download/v1.0.4-b5/Lyra.ipa",
+          "minOSVersion": "26.0"
+        },
+        {
           "version": "1.0.3",
           "buildVersion": "4",
           "date": "2026-11-28T22:41:01Z",
@@ -59,10 +68,10 @@
         }
       },
       "screenshotURLs": [],
-      "version": "1.0.3",
-      "versionDate": "2026-11-28T22:41:01Z",
-      "size": 3257551,
-      "downloadURL": "https://github.com/ElicoftZ/Sideload/releases/download/v1.0.3-b4/Lyra.ipa"
+      "version": "1.0.4",
+      "versionDate": "2026-11-28T22:59:48Z",
+      "size": 3256784,
+      "downloadURL": "https://github.com/ElicoftZ/Sideload/releases/download/v1.0.4-b5/Lyra.ipa"
     }
   ]
 }
