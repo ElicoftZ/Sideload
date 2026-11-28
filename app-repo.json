@@ -14,14 +14,28 @@
       "subtitle": "Music player with letter-by-letter lyrics",
       "localizedDescription": "Play local music with synced letter-by-letter lyrics, iOS 18 Music Haptics, haptic beats, floating music videos, playlists and a sleep timer.",
       "tintColor": "FFB457",
-      "versions": [],
+      "versions": [
+        {
+          "version": "1.0",
+          "buildVersion": "1",
+          "date": "2026-11-28T21:38:34Z",
+          "localizedDescription": "Unsigned build; Feather signs it on your device",
+          "size": 3230413,
+          "downloadURL": "https://github.com/ElicoftZ/Sideload/releases/download/v1.0-b1/Lyra.ipa",
+          "minOSVersion": "26.0"
+        }
+      ],
       "appPermissions": {
         "entitlements": [],
         "privacy": {
           "NSAppleMusicUsageDescription": "Lyra plays songs you pick from your music library."
         }
       },
-      "screenshotURLs": []
+      "screenshotURLs": [],
+      "version": "1.0",
+      "versionDate": "2026-11-28T21:38:34Z",
+      "size": 3230413,
+      "downloadURL": "https://github.com/ElicoftZ/Sideload/releases/download/v1.0-b1/Lyra.ipa"
     }
   ]
 }
